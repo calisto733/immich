@@ -10,7 +10,7 @@ workflows:
         - pattern: 'test/ios-storage-build'
           include: true
     environment:
-      flutter: 3.47.2
+      flutter: 3.47.9
       node: 22
     scripts:
       - name: Generate OpenAPI Dart Client
