@@ -23,7 +23,7 @@ workflows:
         script: |
           flutter pub get
           dart run build_runner build --delete-conflicting-outputs
-          dart run slang
+          flutter gen-l10n
       - name: Build Unsigned iOS App
         working_directory: mobile
         script: |
