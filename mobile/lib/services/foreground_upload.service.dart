@@ -247,9 +247,8 @@ class ForegroundUploadService {
     required UploadCallbacks callbacks,
   }) async {
     final t = StaticTranslations.instance;
-    final assetNotFoundOnDevice = CurrentPlatform.isAndroid
-        ? t.asset_not_found_on_device_android
-        : t.asset_not_found_on_device_ios;
+    final assetNotFoundOnDevice =
+        CurrentPlatform.isAndroid ? t.asset_not_found_on_device_android : t.asset_not_found_on_device_ios;
     File? file;
     File? livePhotoFile;
 
@@ -409,7 +408,7 @@ class ForegroundUploadService {
       _logger.severe(() => "Error backup asset: $error", stackTrace);
       callbacks.onError?.call(asset.localId!, error.toString());
     } finally {
-      if (Platform.isIOS) {
+      if (CurrentPlatform.isIOS) {
         try {
           await file?.delete();
           await livePhotoFile?.delete();
