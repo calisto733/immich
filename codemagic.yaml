@@ -18,15 +18,20 @@ workflows:
           npm install -g @openapitools/openapi-generator-cli
           mkdir -p mobile/generated/openapi
           openapi-generator-cli generate -i open-api/immich-openapi-specs.json -g dart -o mobile/generated/openapi --additional-properties=pubName=openapi,pubLibrary=openapi
-      - name: Install Dependencies & Run Code Generation
+      - name: Install Dependencies & Run Exact Immich Codegen
         working_directory: mobile
         script: |
           flutter pub get
+          node ./scripts/build_runner_patch.mjs || true
+          ls pigeon/*.dart | xargs -n1 -P4 -I{} dart run pigeon --input {}
+          dart run easy_localization:generate -S ../i18n
+          dart run bin/generate_keys.dart
           dart run build_runner build --delete-conflicting-outputs
-          flutter gen-l10n
-      - name: Build Unsigned iOS App
+      - name: Setup iOS Pods & Build Unsigned IPA
         working_directory: mobile
         script: |
+          bash ios/scripts/xcode_flutter_patch.sh || true
+          cd ios && pod install && cd ..
           flutter build ios --release --no-codesign
       - name: Package IPA
         working_directory: mobile
