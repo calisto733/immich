@@ -9,14 +9,21 @@ workflows:
       branch_patterns:
         - pattern: 'test/ios-storage-build'
           include: true
+    environment:
+      flutter: 3.47.2
+      node: 22
     scripts:
-      - name: Setup OpenAPI & Dependencies
+      - name: Generate OpenAPI Dart Client
+        script: |
+          npm install -g @openapitools/openapi-generator-cli
+          mkdir -p mobile/generated/openapi
+          openapi-generator-cli generate -i open-api/immich-openapi-specs.json -g dart -o mobile/generated/openapi --additional-properties=pubName=openapi,pubLibrary=openapi
+      - name: Install Dependencies & Run Code Generation
         working_directory: mobile
         script: |
-          mkdir -p generated/openapi/lib
-          printf "name: openapi\nenvironment:\n  sdk: '>=3.0.0 <4.0.0'\n" > generated/openapi/pubspec.yaml
-          echo "// Dummy" > generated/openapi/lib/openapi.dart
           flutter pub get
+          dart run build_runner build --delete-conflicting-outputs
+          dart run slang
       - name: Build Unsigned iOS App
         working_directory: mobile
         script: |
