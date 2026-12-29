@@ -1,0 +1,32 @@
+workflows:
+  ios-test-build:
+    name: Build Unsigned iOS IPA
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: 'test/ios-storage-build'
+          include: true
+    scripts:
+      - name: Setup OpenAPI & Dependencies
+        working_directory: mobile
+        script: |
+          mkdir -p generated/openapi/lib
+          printf "name: openapi\nenvironment:\n  sdk: '>=3.0.0 <4.0.0'\n" > generated/openapi/pubspec.yaml
+          echo "// Dummy" > generated/openapi/lib/openapi.dart
+          flutter pub get
+      - name: Build Unsigned iOS App
+        working_directory: mobile
+        script: |
+          flutter build ios --release --no-codesign
+      - name: Package IPA
+        working_directory: mobile
+        script: |
+          mkdir -p build/ios/iphoneos/Payload
+          cp -r build/ios/iphoneos/Runner.app build/ios/iphoneos/Payload/
+          cd build/ios/iphoneos
+          zip -r $CM_EXPORT_DIR/Immich-Test-Fix.ipa Payload
+    artifacts:
+      - $CM_EXPORT_DIR/Immich-Test-Fix.ipa
