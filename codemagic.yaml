@@ -10,7 +10,6 @@ workflows:
         - pattern: 'test/ios-storage-build'
           include: true
     environment:
-      flutter: 3.47.9
       node: 22
     scripts:
       - name: Install mise & Run Native Immich Codegen
@@ -19,15 +18,18 @@ workflows:
           export PATH="$HOME/.local/bin:$PATH"
           mise trust --all
           cd mobile
-          flutter pub get
+          mise install aqua:flutter/flutter
+          eval "$(mise env)"
           mise run //:open-api-dart
+          flutter pub get
           mise run codegen:pigeon
           mise run codegen:translation
           mise run codegen:dart
       - name: Setup iOS Pods & Build Unsigned IPA
         working_directory: mobile
         script: |
-          bash ios/scripts/xcode_flutter_patch.sh || true
+          export PATH="$HOME/.local/bin:$PATH"
+          eval "$(mise env)"
           cd ios && pod install && cd ..
           flutter build ios --release --no-codesign
       - name: Package IPA
