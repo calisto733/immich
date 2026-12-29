@@ -24,6 +24,7 @@ workflows:
           flutter pub get
           mise run codegen:pigeon
           mise run codegen:translation
+          mise run codegen:drift:migration
           mise run codegen:dart
       - name: Setup iOS Pods & Build Unsigned IPA
         working_directory: mobile
