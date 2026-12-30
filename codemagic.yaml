@@ -33,11 +33,11 @@ workflows:
           eval "$(mise env)"
           cd ios && pod install && cd ..
           flutter build ios --release --no-codesign
-      - name: Package IPA
+            - name: Package IPA
         working_directory: mobile
         script: |
           mkdir -p build/ios/iphoneos/Payload
-          cp -r build/ios/iphoneos/Runner.app build/ios/iphoneos/Payload/
+          cp -r build/ios/iphoneos/Immich.app build/ios/iphoneos/Payload/
           cd build/ios/iphoneos
           zip -r $CM_EXPORT_DIR/Immich-Test-Fix.ipa Payload
     artifacts:
